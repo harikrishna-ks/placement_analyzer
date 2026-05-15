@@ -1,0 +1,399 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    .result-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    
+    .result-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+    
+    .result-title {
+        color: #667eea;
+        font-size: 2em;
+        margin-bottom: 10px;
+    }
+    
+    .score-display {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 50px;
+        border-radius: 15px;
+        text-align: center;
+        margin-bottom: 30px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        align-items: center;
+    }
+    
+    .score-big-box {
+        text-align: center;
+    }
+    
+    .score-big {
+        font-size: 4em;
+        font-weight: 700;
+        margin: 0;
+        line-height: 1;
+    }
+    
+    .score-label {
+        font-size: 1em;
+        margin-top: 10px;
+        opacity: 0.95;
+    }
+    
+    .score-message {
+        text-align: center;
+    }
+    
+    .score-message h2 {
+        margin: 0 0 15px 0;
+        font-size: 1.5em;
+    }
+    
+    .score-message p {
+        margin: 0;
+        font-size: 1.05em;
+        line-height: 1.6;
+    }
+    
+    .breakdown-section {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+        border: 2px solid #e0e0e0;
+    }
+    
+    .section-title {
+        color: #333;
+        font-size: 1.3em;
+        font-weight: 600;
+        margin-bottom: 20px;
+    }
+    
+    .breakdown-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-bottom: 30px;
+    }
+    
+    .breakdown-card {
+        background: #f5f7ff;
+        padding: 20px;
+        border-radius: 8px;
+        border-left: 4px solid #667eea;
+    }
+    
+    .breakdown-label {
+        color: #999;
+        font-size: 0.85em;
+        margin-bottom: 5px;
+    }
+    
+    .breakdown-value {
+        font-size: 2em;
+        font-weight: 700;
+        color: #667eea;
+    }
+    
+    .keyword-section {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+        border: 2px solid #e0e0e0;
+    }
+    
+    .keyword-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+    }
+    
+    .keyword-column h3 {
+        color: #667eea;
+        margin: 0 0 15px 0;
+        font-size: 1.1em;
+    }
+    
+    .keyword-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .keyword-item {
+        display: flex;
+        align-items: center;
+        padding: 10px 0;
+        border-bottom: 1px solid #e0e0e0;
+    }
+    
+    .keyword-item:last-child {
+        border-bottom: none;
+    }
+    
+    .keyword-status {
+        margin-right: 10px;
+        font-size: 1.2em;
+    }
+    
+    .keyword-text {
+        color: #666;
+        flex: 1;
+    }
+    
+    .keyword-present {
+        color: #2e7d32;
+        font-weight: 600;
+    }
+    
+    .keyword-missing {
+        color: #d32f2f;
+    }
+    
+    .tips-section {
+        background: #fff3e0;
+        padding: 30px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+        border-left: 4px solid #ff9800;
+    }
+    
+    .tips-title {
+        color: #e65100;
+        font-size: 1.2em;
+        font-weight: 600;
+        margin: 0 0 15px 0;
+    }
+    
+    .tips-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .tips-list li {
+        color: #e65100;
+        padding: 8px 0;
+        padding-left: 25px;
+        position: relative;
+        border-bottom: 1px solid rgba(230, 81, 0, 0.2);
+    }
+    
+    .tips-list li:last-child {
+        border-bottom: none;
+    }
+    
+    .tips-list li:before {
+        content: "💡";
+        position: absolute;
+        left: 0;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+        flex-wrap: wrap;
+    }
+    
+    .btn {
+        padding: 12px 30px;
+        border: none;
+        border-radius: 5px;
+        font-size: 1em;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        flex: 1;
+        min-width: 200px;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+    }
+    
+    .btn-secondary {
+        background: white;
+        color: #667eea;
+        border: 2px solid #667eea;
+        flex: 1;
+        min-width: 200px;
+    }
+    
+    .btn-secondary:hover {
+        background: #f5f7ff;
+    }
+    
+    .score-meter {
+        width: 100%;
+        height: 8px;
+        background: #e0e0e0;
+        border-radius: 4px;
+        overflow: hidden;
+        margin-top: 15px;
+    }
+    
+    .score-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        border-radius: 4px;
+        transition: width 0.3s ease;
+    }
+    
+    @media (max-width: 768px) {
+        .score-display {
+            grid-template-columns: 1fr;
+            padding: 30px;
+        }
+        
+        .keyword-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+        
+        .btn {
+            min-width: auto;
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="result-container">
+    <div class="result-header">
+        <h1 class="result-title">Resume Analysis Complete! 📋</h1>
+        <p>Here's your ATS Score and recommendations</p>
+    </div>
+    
+    <div class="score-display">
+        <div class="score-big-box">
+            <div class="score-big">{{ score }}</div>
+            <div class="score-label">ATS Score</div>
+            <div class="score-meter">
+                <div class="score-fill" style="width: {{ score }}%"></div>
+            </div>
+        </div>
+        <div class="score-message">
+            {% if score >= 80 %}
+            <h2>✅ Excellent!</h2>
+            <p>Your resume is highly optimized for Applicant Tracking Systems. You're well-positioned for job applications.</p>
+            {% elif score >= 60 %}
+            <h2>⚠️ Good Start</h2>
+            <p>Your resume is reasonably optimized. Implement the suggestions below to improve your ATS score further.</p>
+            {% else %}
+            <h2>📝 Needs Work</h2>
+            <p>Your resume needs optimization. Use the recommendations to add missing keywords and improve formatting.</p>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Score Breakdown -->
+    <div class="breakdown-section">
+        <h2 class="section-title">Score Breakdown</h2>
+        <div class="breakdown-grid">
+            <div class="breakdown-card">
+                <div class="breakdown-label">Technical Skills</div>
+                <div class="breakdown-value">{{ technical_score }}/40</div>
+            </div>
+            <div class="breakdown-card">
+                <div class="breakdown-label">Contact Information</div>
+                <div class="breakdown-value">{{ contact_score }}/10</div>
+            </div>
+            <div class="breakdown-card">
+                <div class="breakdown-label">Certifications</div>
+                <div class="breakdown-value">{{ certification_score }}/20</div>
+            </div>
+            <div class="breakdown-card">
+                <div class="breakdown-label">Experience & Education</div>
+                <div class="breakdown-value">{{ experience_score }}/30</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Keywords Analysis -->
+    <div class="keyword-section">
+        <h2 class="section-title">Keyword Analysis</h2>
+        <div class="keyword-grid">
+            <div class="keyword-column">
+                <h3>✅ Keywords Found</h3>
+                <ul class="keyword-list">
+                    {% for keyword in keywords_present %}
+                    <li class="keyword-item">
+                        <span class="keyword-status">✓</span>
+                        <span class="keyword-text keyword-present">{{ keyword }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div class="keyword-column">
+                <h3>❌ Keywords Missing</h3>
+                <ul class="keyword-list">
+                    {% for keyword in keywords_missing %}
+                    <li class="keyword-item">
+                        <span class="keyword-status">✗</span>
+                        <span class="keyword-text keyword-missing">{{ keyword }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Improvement Tips -->
+    <div class="tips-section">
+        <h3 class="tips-title">📋 How to Improve Your ATS Score</h3>
+        <ul class="tips-list">
+            {% if contact_score < 10 %}
+            <li>Add a phone number and ensure your email is clearly visible</li>
+            {% endif %}
+            {% if technical_score < 30 %}
+            <li>Include more relevant technical keywords from your field (Python, Java, SQL, etc.)</li>
+            {% endif %}
+            {% if certification_score < 15 %}
+            <li>List relevant certifications and achievements prominently</li>
+            {% endif %}
+            {% if experience_score < 20 %}
+            <li>Add specific examples of projects and achievements with quantifiable results</li>
+            {% endif %}
+            <li>Use standard section headings (Skills, Experience, Education, etc.)</li>
+            <li>Avoid special formatting that ATS systems might not recognize</li>
+            <li>Use a simple, clean layout with clear hierarchy</li>
+            <li>Include relevant keywords naturally throughout your resume</li>
+        </ul>
+    </div>
+    
+    <div class="action-buttons">
+        <a href="/resume-builder" class="btn btn-secondary">✏️ Edit Resume</a>
+        <a href="/skills" class="btn btn-primary">📚 Improve Skills</a>
+        <a href="/dashboard" class="btn btn-secondary">📊 View Dashboard</a>
+    </div>
+</div>
+
+<style>
+    @media (max-width: 1024px) {
+        .keyword-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}

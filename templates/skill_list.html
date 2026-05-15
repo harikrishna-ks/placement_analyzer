@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    .skills-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 30px 20px;
+    }
+    
+    .skills-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+    
+    .skills-header h1 {
+        color: #667eea;
+        font-size: 2.5em;
+        margin-bottom: 10px;
+    }
+    
+    .skills-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 25px;
+        margin-top: 30px;
+    }
+    
+    .skill-card {
+        background: white;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        padding: 25px;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .skill-card:hover {
+        border-color: #667eea;
+        box-shadow: 0 5px 20px rgba(102, 126, 234, 0.2);
+        transform: translateY(-5px);
+    }
+    
+    .skill-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        margin-bottom: 15px;
+    }
+    
+    .skill-card h3 {
+        color: #333;
+        margin: 0;
+        font-size: 1.2em;
+    }
+    
+    .skill-status {
+        display: inline-block;
+        padding: 5px 12px;
+        border-radius: 15px;
+        font-size: 0.75em;
+        font-weight: 600;
+    }
+    
+    .status-completed {
+        background: #e8f5e9;
+        color: #2e7d32;
+    }
+    
+    .status-not-started {
+        background: #f5f5f5;
+        color: #999;
+    }
+    
+    .skill-description {
+        color: #666;
+        font-size: 0.9em;
+        margin-bottom: 15px;
+        line-height: 1.5;
+    }
+    
+    .skill-score {
+        margin: 15px 0;
+    }
+    
+    .skill-score-label {
+        color: #999;
+        font-size: 0.85em;
+        margin-bottom: 5px;
+    }
+    
+    .skill-level {
+        padding: 8px 12px;
+        border-radius: 5px;
+        font-size: 0.9em;
+        font-weight: 600;
+        display: inline-block;
+    }
+    
+    .level-expert {
+        background: #c8e6c9;
+        color: #1b5e20;
+    }
+    
+    .level-intermediate {
+        background: #bbdefb;
+        color: #0d47a1;
+    }
+    
+    .level-beginner {
+        background: #ffe0b2;
+        color: #e65100;
+    }
+    
+    .skill-action {
+        margin-top: 15px;
+    }
+    
+    .skill-action a {
+        display: inline-block;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 10px 20px;
+        border-radius: 5px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: transform 0.2s ease;
+    }
+    
+    .skill-action a:hover {
+        transform: scale(1.05);
+    }
+</style>
+
+<div class="skills-container">
+    <div class="skills-header">
+        <h1>🎯 Skill Assessments</h1>
+        <p>Master essential skills for placement success</p>
+    </div>
+    
+    <div class="skills-grid">
+        {% for skill in skills %}
+        <div class="skill-card">
+            <div class="skill-header">
+                <h3>{{ skill.name }}</h3>
+                {% if skill.completed %}
+                    <span class="skill-status status-completed">✓ Completed</span>
+                {% else %}
+                    <span class="skill-status status-not-started">Not Attempted</span>
+                {% endif %}
+            </div>
+            
+            <p class="skill-description">{{ skill.description }}</p>
+            
+            {% if skill.completed %}
+            <div class="skill-score">
+                <div class="skill-score-label">Your Score</div>
+                <div>
+                    <strong>{{ skill.score }}%</strong>
+                    <span class="skill-level level-{{ skill.level|lower }}">
+                        {{ skill.level }}
+                    </span>
+                </div>
+            </div>
+            {% endif %}
+            
+            <div class="skill-action">
+                <a href="/skill/{{ skill.id }}">
+                    {% if skill.completed %}
+                        🔄 Retake Assessment
+                    {% else %}
+                        ▶ Start Assessment
+                    {% endif %}
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    {% if not skills %}
+    <div style="text-align: center; color: #999; padding: 60px 20px;">
+        <p style="font-size: 1.1em;">No skill assessments available yet.</p>
+        <p>Check back soon!</p>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    @media (max-width: 768px) {
+        .skills-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .skills-header h1 {
+            font-size: 1.8em;
+        }
+    }
+</style>
+{% endblock %}

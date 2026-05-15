@@ -1,0 +1,302 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    .schedule-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .schedule-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 40px 30px;
+        border-radius: 15px;
+        text-align: center;
+        margin-bottom: 40px;
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+    }
+
+    .schedule-header h1 {
+        font-size: 2.5rem;
+        margin: 0 0 10px 0;
+        font-weight: 700;
+    }
+
+    .schedule-header p {
+        font-size: 1.1rem;
+        opacity: 0.95;
+        margin: 0;
+    }
+
+    .header-icon {
+        font-size: 3rem;
+        margin-bottom: 15px;
+    }
+
+    .schedule-grid {
+        display: grid;
+        gap: 25px;
+    }
+
+    .schedule-item {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+        border-left: 5px solid #667eea;
+    }
+
+    .schedule-item:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+    }
+
+    .schedule-item-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 20px;
+        display: grid;
+        grid-template-columns: 150px 1fr;
+        gap: 20px;
+        align-items: start;
+    }
+
+    .schedule-date {
+        background: rgba(255, 255, 255, 0.2);
+        padding: 15px;
+        border-radius: 8px;
+        text-align: center;
+        font-weight: 700;
+        backdrop-filter: blur(10px);
+    }
+
+    .schedule-date-day {
+        font-size: 1.5rem;
+        display: block;
+        margin-bottom: 5px;
+    }
+
+    .schedule-date-time {
+        font-size: 0.9rem;
+        opacity: 0.9;
+    }
+
+    .schedule-title-section h2 {
+        font-size: 1.8rem;
+        margin: 0 0 8px 0;
+        font-weight: 700;
+    }
+
+    .event-type {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.25);
+        color: white;
+        padding: 6px 15px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+
+    .schedule-item-body {
+        padding: 25px;
+    }
+
+    .schedule-detail {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+
+    .schedule-detail:last-child {
+        margin-bottom: 0;
+    }
+
+    .detail-icon {
+        font-size: 1.5rem;
+        min-width: 25px;
+        text-align: center;
+        color: #667eea;
+    }
+
+    .detail-content h4 {
+        margin: 0 0 5px 0;
+        color: #333;
+        font-size: 0.95rem;
+        font-weight: 600;
+        opacity: 0.7;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .detail-content p {
+        margin: 0;
+        color: #555;
+        font-size: 1.05rem;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #999;
+    }
+
+    .empty-state-icon {
+        font-size: 4rem;
+        margin-bottom: 20px;
+        opacity: 0.5;
+    }
+
+    .empty-state h3 {
+        color: #666;
+        margin-bottom: 10px;
+    }
+
+    .timeline {
+        position: relative;
+        padding: 20px 0;
+    }
+
+    .timeline::before {
+        content: '';
+        position: absolute;
+        left: 20px;
+        top: 0;
+        bottom: 0;
+        width: 3px;
+        background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+        border-radius: 2px;
+    }
+
+    .timeline-item {
+        margin-bottom: 30px;
+        margin-left: 60px;
+        position: relative;
+    }
+
+    .timeline-item::before {
+        content: '';
+        position: absolute;
+        left: -45px;
+        top: 5px;
+        width: 15px;
+        height: 15px;
+        background: white;
+        border: 3px solid #667eea;
+        border-radius: 50%;
+        z-index: 2;
+    }
+
+    @media (max-width: 768px) {
+        .schedule-header h1 {
+            font-size: 1.8rem;
+        }
+
+        .schedule-item-header {
+            grid-template-columns: 1fr;
+        }
+
+        .schedule-detail {
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-top: 10px;
+    }
+
+    .status-upcoming {
+        background: #e3f2fd;
+        color: #1976d2;
+    }
+
+    .status-today {
+        background: #fff3e0;
+        color: #f57c00;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.7; }
+    }
+
+    .status-completed {
+        background: #e8f5e9;
+        color: #388e3c;
+    }
+</style>
+
+<div class="schedule-container">
+    <div class="schedule-header">
+        <div class="header-icon">📅</div>
+        <h1>Placement Schedule</h1>
+        <p>Important dates and events for campus recruitment</p>
+    </div>
+
+    {% if schedule %}
+        <div class="timeline">
+            {% for item in schedule %}
+                <div class="timeline-item">
+                    <div class="schedule-item">
+                        <div class="schedule-item-header">
+                            <div class="schedule-date">
+                                <span class="schedule-date-day">
+                                    {% set date_parts = item[3].split('-') %}
+                                    {{ date_parts[2] }}
+                                </span>
+                                <span class="schedule-date-time">
+                                    {{ item[4] }}
+                                </span>
+                            </div>
+                            <div class="schedule-title-section">
+                                <h2>{{ item[1] or "Event" }}</h2>
+                                <span class="event-type">{{ item[2] }}</span>
+                                <span class="status-badge status-upcoming">📌 Upcoming</span>
+                            </div>
+                        </div>
+                        <div class="schedule-item-body">
+                            <div class="schedule-detail">
+                                <div class="detail-icon">📍</div>
+                                <div class="detail-content">
+                                    <h4>Location</h4>
+                                    <p>{{ item[6] or "To be updated" }}</p>
+                                </div>
+                            </div>
+                            <div class="schedule-detail">
+                                <div class="detail-icon">📝</div>
+                                <div class="detail-content">
+                                    <h4>Description</h4>
+                                    <p>{{ item[5] }}</p>
+                                </div>
+                            </div>
+                            <div class="schedule-detail">
+                                <div class="detail-icon">📅</div>
+                                <div class="detail-content">
+                                    <h4>Date</h4>
+                                    <p>{{ item[3] }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">📭</div>
+            <h3>No Schedule Events</h3>
+            <p>Check back later for placement schedule updates</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

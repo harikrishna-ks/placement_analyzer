@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="placement-container">
+    <div class="welcome-banner">
+        <h2>Welcome to Placement Central, {{ name }}! 🎯</h2>
+        <p>Your comprehensive guide to placement success</p>
+    </div>
+
+    <div class="placement-grid">
+        <!-- Test Card -->
+        <div class="placement-card">
+            <div class="card-icon">📝</div>
+            <div class="card-content">
+                <h3>Aptitude Test</h3>
+                <p>Take our comprehensive aptitude test to assess your placement readiness</p>
+                <div class="card-stats">
+                    {% if latest_score %}
+                        <span class="score-badge">Latest Score: {{ latest_score }}/10</span>
+                    {% else %}
+                        <span class="no-score">No tests taken yet</span>
+                    {% endif %}
+                </div>
+                <a href="/test" class="btn btn-primary">Start Test</a>
+            </div>
+        </div>
+
+        <!-- Marks Card -->
+        <div class="placement-card">
+            <div class="card-icon">📊</div>
+            <div class="card-content">
+                <h3>My Marks & Performance</h3>
+                <p>View all your test scores and track your improvement over time</p>
+                <div class="card-stats">
+                    <span class="stats-info">Track your progress</span>
+                </div>
+                <a href="/marks" class="btn btn-primary">View Marks</a>
+            </div>
+        </div>
+
+        <!-- Companies Card -->
+        <div class="placement-card">
+            <div class="card-icon">🏢</div>
+            <div class="card-content">
+                <h3>Visiting Companies</h3>
+                <p>Explore {{ company_count }} companies coming to your college with salary details and prep guides</p>
+                <div class="card-stats">
+                    <span class="company-count">{{ company_count }} Companies</span>
+                </div>
+                <a href="/companies" class="btn btn-primary">Browse Companies</a>
+            </div>
+        </div>
+
+        <!-- Results Card -->
+        <div class="placement-card">
+            <div class="card-icon">🎓</div>
+            <div class="card-content">
+                <h3>Test Results</h3>
+                <p>Check your latest test result and placement readiness level</p>
+                <div class="card-stats">
+                    <span class="stats-info">See detailed feedback</span>
+                </div>
+                <a href="/result" class="btn btn-primary">View Results</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Tips Section -->
+    <div class="quick-tips-section">
+        <h3>🚀 Quick Tips for Success</h3>
+        <div class="tips-grid">
+            <div class="tip-card">
+                <h4>📚 Prepare Early</h4>
+                <p>Start your preparation at least 3-4 months before placement season</p>
+            </div>
+            <div class="tip-card">
+                <h4>🎯 Company Research</h4>
+                <p>Research each company thoroughly - their culture, tech stack, and interview pattern</p>
+            </div>
+            <div class="tip-card">
+                <h4>💻 Practice Coding</h4>
+                <p>Solve DSA problems daily on platforms like LeetCode and HackerRank</p>
+            </div>
+            <div class="tip-card">
+                <h4>🤝 Mock Interviews</h4>
+                <p>Practice mock interviews with peers and mentors regularly</p>
+            </div>
+            <div class="tip-card">
+                <h4>📖 Interview Questions</h4>
+                <p>Review previous interview questions from your target companies</p>
+            </div>
+            <div class="tip-card">
+                <h4>🎤 Communication</h4>
+                <p>Work on your communication and presentation skills</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.placement-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 30px 20px;
+}
+
+.welcome-banner {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 40px;
+    border-radius: 12px;
+    text-align: center;
+    margin-bottom: 40px;
+    box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3);
+}
+
+.welcome-banner h2 {
+    font-size: 2.5em;
+    margin: 0 0 10px 0;
+}
+
+.welcome-banner p {
+    font-size: 1.1em;
+    margin: 0;
+    opacity: 0.9;
+}
+
+.placement-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 25px;
+    margin-bottom: 40px;
+}
+
+.placement-card {
+    background: white;
+    border-radius: 12px;
+    padding: 30px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    border-left: 5px solid #667eea;
+}
+
+.placement-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.card-icon {
+    font-size: 3em;
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+.card-content h3 {
+    color: #223;
+    margin: 15px 0;
+    font-size: 1.4em;
+}
+
+.card-content p {
+    color: #666;
+    margin: 10px 0 20px 0;
+    line-height: 1.5;
+}
+
+.card-stats {
+    background: #f8fafc;
+    padding: 12px 15px;
+    border-radius: 8px;
+    margin: 15px 0;
+    text-align: center;
+}
+
+.score-badge, .company-count, .stats-info, .no-score {
+    font-weight: 600;
+    color: #667eea;
+    display: block;
+}
+
+.no-score {
+    color: #999;
+}
+
+.btn {
+    display: inline-block;
+    padding: 12px 25px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    width: 100%;
+    text-align: center;
+}
+
+.btn:hover {
+    transform: scale(1.02);
+    box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+}
+
+.quick-tips-section {
+    background: white;
+    padding: 40px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.quick-tips-section h3 {
+    text-align: center;
+    font-size: 1.8em;
+    margin-bottom: 30px;
+    color: #223;
+}
+
+.tips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+}
+
+.tip-card {
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    padding: 25px;
+    border-radius: 10px;
+    border-left: 4px solid #667eea;
+    transition: all 0.3s ease;
+}
+
+.tip-card:hover {
+    transform: translateX(5px);
+}
+
+.tip-card h4 {
+    color: #223;
+    margin: 0 0 10px 0;
+    font-size: 1.1em;
+}
+
+.tip-card p {
+    color: #555;
+    margin: 0;
+    line-height: 1.5;
+    font-size: 0.95em;
+}
+
+@media (max-width: 768px) {
+    .placement-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .welcome-banner h2 {
+        font-size: 1.8em;
+    }
+
+    .welcome-banner {
+        padding: 25px;
+    }
+}
+</style>
+{% endblock %}

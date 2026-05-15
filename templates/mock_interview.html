@@ -1,0 +1,419 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    .interview-session {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    
+    .session-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 20px;
+        border-radius: 10px;
+    }
+    
+    .session-info h1 {
+        margin: 0 0 5px 0;
+        font-size: 1.5em;
+    }
+    
+    .session-info p {
+        margin: 0;
+        opacity: 0.9;
+    }
+    
+    .session-timer {
+        font-size: 1.5em;
+        font-weight: 700;
+        text-align: center;
+    }
+    
+    .session-timer.warning {
+        animation: pulse 1s infinite;
+    }
+    
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.7; }
+    }
+    
+    .progress-section {
+        margin-bottom: 30px;
+    }
+    
+    .progress-bar {
+        width: 100%;
+        height: 6px;
+        background: #e0e0e0;
+        border-radius: 3px;
+        overflow: hidden;
+        margin-bottom: 10px;
+    }
+    
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        border-radius: 3px;
+        transition: width 0.3s ease;
+    }
+    
+    .progress-text {
+        text-align: center;
+        color: #999;
+        font-size: 0.9em;
+    }
+    
+    .question-container {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        border: 2px solid #e0e0e0;
+        margin-bottom: 30px;
+    }
+    
+    .question-number {
+        color: #667eea;
+        font-weight: 600;
+        margin-bottom: 10px;
+        font-size: 0.9em;
+    }
+    
+    .question-text {
+        color: #333;
+        font-size: 1.2em;
+        font-weight: 600;
+        margin-bottom: 25px;
+        line-height: 1.6;
+    }
+    
+    .question-type {
+        display: inline-block;
+        background: #f5f7ff;
+        color: #667eea;
+        padding: 4px 12px;
+        border-radius: 12px;
+        font-size: 0.8em;
+        font-weight: 600;
+        margin-bottom: 15px;
+    }
+    
+    .answer-section {
+        margin-top: 20px;
+    }
+    
+    .answer-label {
+        color: #333;
+        font-weight: 600;
+        margin-bottom: 15px;
+        display: block;
+    }
+    
+    .answer-input {
+        width: 100%;
+        min-height: 120px;
+        padding: 15px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-size: 1em;
+        font-family: inherit;
+        resize: vertical;
+        transition: border-color 0.3s ease;
+    }
+    
+    .answer-input:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 5px rgba(102, 126, 234, 0.1);
+    }
+    
+    .word-count {
+        font-size: 0.85em;
+        color: #999;
+        margin-top: 5px;
+    }
+    
+    .button-group {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+    }
+    
+    .btn {
+        padding: 12px 30px;
+        border: none;
+        border-radius: 5px;
+        font-size: 1em;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-next {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        flex: 1;
+    }
+    
+    .btn-next:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+    }
+    
+    .btn-next:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+    }
+    
+    .btn-skip {
+        background: white;
+        color: #667eea;
+        border: 2px solid #667eea;
+    }
+    
+    .btn-skip:hover {
+        background: #f5f7ff;
+    }
+    
+    .question-nav {
+        display: flex;
+        gap: 5px;
+        flex-wrap: wrap;
+        margin-top: 30px;
+        padding: 20px;
+        background: #f5f5f5;
+        border-radius: 8px;
+    }
+    
+    .nav-btn {
+        width: 40px;
+        height: 40px;
+        border: 2px solid #ddd;
+        background: white;
+        border-radius: 5px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .nav-btn:hover {
+        border-color: #667eea;
+    }
+    
+    .nav-btn.active {
+        background: #667eea;
+        color: white;
+        border-color: #667eea;
+    }
+    
+    .nav-btn.answered {
+        background: #c8e6c9;
+        border-color: #2e7d32;
+        color: #1b5e20;
+    }
+    
+    .nav-btn.current {
+        background: #bbdefb;
+        border-color: #0d47a1;
+        color: #0d47a1;
+        box-shadow: 0 0 10px rgba(13, 71, 161, 0.3);
+    }
+</style>
+
+<div class="interview-session">
+    <form id="interviewForm" method="POST" action="/mock-interview/submit">
+        <input type="hidden" name="company_id" value="{{ company_id }}">
+        
+        <!-- Session Header -->
+        <div class="session-header">
+            <div class="session-info">
+                <h1>{{ company_name }}</h1>
+                <p>Mock Interview Session</p>
+            </div>
+            <div class="session-timer" id="timer">
+                <span id="timerText">15:00</span>
+            </div>
+        </div>
+        
+        <!-- Progress Bar -->
+        <div class="progress-section">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+            <div class="progress-text" id="progressText">Question 1 of {{ questions|length }}</div>
+        </div>
+        
+        <!-- Current Question -->
+        <div class="question-container" id="questionContainer">
+            <!-- JavaScript will populate this -->
+        </div>
+        
+        <!-- Question Navigation -->
+        <div class="question-nav" id="questionNav">
+            <!-- JavaScript will populate this -->
+        </div>
+        
+        <!-- Action Buttons -->
+        <div class="button-group">
+            <button type="button" class="btn btn-skip" id="prevBtn" onclick="previousQuestion()">← Previous</button>
+            <button type="button" class="btn btn-skip" id="skipBtn" onclick="skipQuestion()">Skip Question</button>
+            <button type="button" class="btn btn-next" id="nextBtn" onclick="nextQuestion()">Next Question →</button>
+        </div>
+        
+        <!-- Submit Button (hidden until last question) -->
+        <button type="submit" class="btn btn-next" id="submitBtn" style="width: 100%; display: none; margin-top: 20px;">
+            ✓ Submit Interview
+        </button>
+    </form>
+</div>
+
+<script>
+    const questions = {{ questions_json|safe }};
+    let currentQuestion = 0;
+    const answers = {};
+    let timeRemaining = 900; // 15 minutes
+    
+    function renderQuestion() {
+        const q = questions[currentQuestion];
+        const container = document.getElementById('questionContainer');
+        
+        container.innerHTML = `
+            <div class="question-number">Question ${currentQuestion + 1} of ${questions.length}</div>
+            <div class="question-type">Technical Interview</div>
+            <div class="question-text">${q.question}</div>
+            
+            <div class="answer-section">
+                <label class="answer-label">Your Answer</label>
+                <textarea class="answer-input" name="answer_${currentQuestion}" id="answerInput" placeholder="Provide your answer here...
+
+Consider:
+- Problem understanding
+- Approach and algorithm
+- Code/Implementation if applicable
+- Time and space complexity
+- Edge cases">${answers[currentQuestion] || ''}</textarea>
+                <div class="word-count" id="wordCount">0 words</div>
+            </div>
+        `;
+        
+        // Update word count
+        const input = document.getElementById('answerInput');
+        input.addEventListener('input', function() {
+            const words = this.value.trim().split(/\s+/).filter(w => w).length;
+            document.getElementById('wordCount').textContent = words + ' words';
+            answers[currentQuestion] = this.value;
+        });
+        
+        // Update progress
+        updateProgress();
+    }
+    
+    function renderNav() {
+        const nav = document.getElementById('questionNav');
+        let html = '';
+        
+        for (let i = 0; i < questions.length; i++) {
+            let className = 'nav-btn';
+            if (i === currentQuestion) className += ' current';
+            if (answers[i]) className += ' answered';
+            
+            html += `<button type="button" class="${className}" onclick="goToQuestion(${i})">${i + 1}</button>`;
+        }
+        
+        nav.innerHTML = html;
+    }
+    
+    function updateProgress() {
+        const progress = ((currentQuestion + 1) / questions.length) * 100;
+        document.getElementById('progressFill').style.width = progress + '%';
+        document.getElementById('progressText').textContent = `Question ${currentQuestion + 1} of ${questions.length}`;
+        
+        // Show/hide buttons
+        document.getElementById('prevBtn').style.display = currentQuestion === 0 ? 'none' : 'block';
+        document.getElementById('nextBtn').style.display = currentQuestion === questions.length - 1 ? 'none' : 'block';
+        document.getElementById('submitBtn').style.display = currentQuestion === questions.length - 1 ? 'block' : 'none';
+    }
+    
+    function nextQuestion() {
+        const input = document.getElementById('answerInput');
+        if (input) answers[currentQuestion] = input.value;
+        
+        if (currentQuestion < questions.length - 1) {
+            currentQuestion++;
+            renderQuestion();
+            renderNav();
+        }
+    }
+    
+    function previousQuestion() {
+        const input = document.getElementById('answerInput');
+        if (input) answers[currentQuestion] = input.value;
+        
+        if (currentQuestion > 0) {
+            currentQuestion--;
+            renderQuestion();
+            renderNav();
+        }
+    }
+    
+    function skipQuestion() {
+        nextQuestion();
+    }
+    
+    function goToQuestion(n) {
+        const input = document.getElementById('answerInput');
+        if (input) answers[currentQuestion] = input.value;
+        
+        currentQuestion = n;
+        renderQuestion();
+        renderNav();
+    }
+    
+    // Timer
+    function updateTimer() {
+        const minutes = Math.floor(timeRemaining / 60);
+        const seconds = timeRemaining % 60;
+        const timeStr = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        
+        document.getElementById('timerText').textContent = timeStr;
+        
+        const timerElement = document.getElementById('timer');
+        if (timeRemaining <= 300) {
+            timerElement.classList.add('warning');
+        }
+        
+        if (timeRemaining === 0) {
+            document.getElementById('interviewForm').submit();
+        }
+        
+        timeRemaining--;
+    }
+    
+    setInterval(updateTimer, 1000);
+    
+    // Form submission
+    document.getElementById('interviewForm').addEventListener('submit', function(e) {
+        const input = document.getElementById('answerInput');
+        if (input) answers[currentQuestion] = input.value;
+        
+        // Add all answers to form
+        for (let i = 0; i < questions.length; i++) {
+            const elem = document.createElement('input');
+            elem.type = 'hidden';
+            elem.name = `answer_${i}`;
+            elem.value = answers[i] || '';
+            this.appendChild(elem);
+        }
+    });
+    
+    // Initial render
+    renderQuestion();
+    renderNav();
+</script>
+{% endblock %}

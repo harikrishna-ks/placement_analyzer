@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aptitude Test - Placement Analyzer</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .question-block {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+        }
+        .question-block:hover { border-color: rgba(255, 255, 255, 0.2); }
+        .options label {
+            display: flex;
+            align-items: center;
+            margin: 0.8rem 0;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .options label:hover {
+            background: rgba(108, 92, 231, 0.1);
+            border-color: var(--primary);
+        }
+        .options input { margin-right: 15px; transform: scale(1.2); }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <h2><a href="index.html">Placement Analyzer</a></h2>
+        </div>
+        <nav id="nav-container">
+            <span id="user-links">
+                <a href="companies.html">Companies</a>
+                <a href="analytics.html">Analytics</a>
+                <a href="#" onclick="api.logout(); return false;">Logout</a>
+            </span>
+        </nav>
+    </header>
+
+    <main class="container">
+        <h2>Aptitude Assessment</h2>
+        <div id="loading">Loading questions...</div>
+        <form id="test-form" class="hidden">
+            <div id="questions-container"></div>
+            <button type="submit" style="margin-top: 1rem; width: 200px; font-size: 1.1rem;">Submit Test</button>
+        </form>
+        
+        <div id="result-container" class="hidden card" style="text-align: center;">
+            <h2>Test Submitted!</h2>
+            <h1 id="score-display" style="color: var(--primary-color); font-size: 3rem;"></h1>
+            <p>Your score has been saved.</p>
+            <a href="analytics.html"><button>View Analytics Dashboard</button></a>
+        </div>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!api.isLoggedIn()) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const loading = document.getElementById('loading');
+            const form = document.getElementById('test-form');
+            const container = document.getElementById('questions-container');
+
+            try {
+                const questions = await api.getQuestions();
+                loading.style.display = 'none';
+                
+                if (questions.length === 0) {
+                    container.innerHTML = '<p>No questions available. Please initialize data from the home page.</p>';
+                    return;
+                }
+
+                questions.forEach((q, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'question-block';
+                    div.innerHTML = `
+                        <h3>Q${index + 1}: ${q.question}</h3>
+                        <div class="options">
+                            <label><input type="radio" name="${q.id}" value="${q.op1}" required> ${q.op1}</label>
+                            <label><input type="radio" name="${q.id}" value="${q.op2}" required> ${q.op2}</label>
+                            <label><input type="radio" name="${q.id}" value="${q.op3}" required> ${q.op3}</label>
+                            <label><input type="radio" name="${q.id}" value="${q.op4}" required> ${q.op4}</label>
+                        </div>
+                    `;
+                    container.appendChild(div);
+                });
+                
+                form.classList.remove('hidden');
+
+            } catch (err) {
+                loading.textContent = 'Failed to load questions. Is the backend running?';
+                loading.style.color = 'red';
+            }
+        });
+
+        document.getElementById('test-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const answers = Object.fromEntries(formData.entries());
+            
+            try {
+                const result = await api.submitTest(answers);
+                document.getElementById('test-form').classList.add('hidden');
+                document.getElementById('result-container').classList.remove('hidden');
+                document.getElementById('score-display').textContent = `Score: ${result.score}`;
+            } catch(e) {
+                alert("Failed to submit test.");
+            }
+        });
+    </script>
+</body>
+</html>

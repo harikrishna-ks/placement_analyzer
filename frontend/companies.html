@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Companies - Placement Analyzer</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .company-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        .company-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+        .company-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+        }
+        .company-card h3 {
+            margin-top: 0;
+            color: var(--text-main);
+            font-size: 1.5rem;
+        }
+        .company-card p {
+            margin: 0.5rem 0;
+            font-size: 0.95rem;
+        }
+        .badge-pack {
+            background: rgba(108, 92, 231, 0.15);
+            color: var(--primary);
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <h2><a href="index.html">Placement Analyzer</a></h2>
+        </div>
+        <nav id="nav-container">
+            <span id="user-links">
+                <span id="user-name-display" style="margin-right: 1rem; color: var(--text-muted);"></span>
+                <a href="#" onclick="api.logout(); return false;">Logout</a>
+            </span>
+        </nav>
+    </header>
+
+    <main class="container">
+        <h2 style="font-size: 2rem; margin-bottom: 2rem; display: flex; align-items: center; justify-content: space-between;">
+            Participating Companies
+            <span style="font-size: 1rem; color: var(--text-muted);">Top recruiters this season</span>
+        </h2>
+        <div id="loading" style="text-align: center; color: var(--text-muted);">Loading companies...</div>
+        <div class="company-grid" id="company-grid"></div>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!api.isLoggedIn()) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const grid = document.getElementById('company-grid');
+            const loading = document.getElementById('loading');
+
+            try {
+                const companies = await api.getCompanies();
+                loading.style.display = 'none';
+
+                if (companies.length === 0) {
+                    grid.innerHTML = '<p>No companies available. Please initialize data from the home page.</p>';
+                    return;
+                }
+
+                companies.forEach(company => {
+                    const card = document.createElement('div');
+                    card.className = 'company-card';
+                    card.innerHTML = `
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <h3>${company.name}</h3>
+                            <span class="badge">${company.industry}</span>
+                        </div>
+                        <p style="margin-top: 1rem;"><strong>Package:</strong> <span class="badge-pack">${company.salaryPackage}</span></p>
+                        <p><strong>Eligible CGPA:</strong> ${company.eligibleCgpa}</p>
+                        <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 1rem 0;">
+                        <p style="color: var(--text-muted); font-size: 0.9rem;">${company.description}</p>
+                    `;
+                    grid.appendChild(card);
+                });
+            } catch (err) {
+                loading.textContent = 'Failed to load companies. Is the backend running?';
+                loading.style.color = 'red';
+            }
+        });
+    </script>
+</body>
+</html>

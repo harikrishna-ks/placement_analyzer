@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+  <h2>Readiness Test</h2>
+  <form method="post" action="/submit">
+    {% for q in questions %}
+      <div class="question">
+        <p>{{ loop.index }}. {{ q[1] }}</p>
+        <label><input type="radio" name="{{ q[0] }}" value="A"> {{ q[2] }}</label><br>
+        <label><input type="radio" name="{{ q[0] }}" value="B"> {{ q[3] }}</label><br>
+        <label><input type="radio" name="{{ q[0] }}" value="C"> {{ q[4] }}</label><br>
+        <label><input type="radio" name="{{ q[0] }}" value="D"> {{ q[5] }}</label>
+      </div>
+    {% endfor %}
+    <button type="submit" class="btn">Submit</button>
+  </form>
+{% endblock %}

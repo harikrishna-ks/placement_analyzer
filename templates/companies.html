@@ -1,0 +1,289 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="companies-container">
+    <div class="companies-header">
+        <h2>Companies Visiting Our College 🏢</h2>
+        <p>Explore details about companies, their requirements, and interview patterns</p>
+        <p class="company-count-header">{{ companies|length }} Companies Listed</p>
+    </div>
+
+    <div class="search-filter-section">
+        <input type="text" id="searchBox" placeholder="Search companies..." class="search-box">
+        <select id="industryFilter" class="filter-select">
+            <option value="">All Industries</option>
+            <option value="IT Services">IT Services</option>
+            <option value="Technology/Cloud">Technology/Cloud</option>
+            <option value="E-commerce/Cloud">E-commerce/Cloud</option>
+            <option value="Technology/Search">Technology/Search</option>
+        </select>
+    </div>
+
+    {% if companies %}
+        <div class="companies-grid">
+            {% for company in companies %}
+            <div class="company-card" data-company-name="{{ company[1]|lower }}" data-industry="{{ company[2] }}">
+                <div class="company-header">
+                    <h3 class="company-name">{{ company[1] }}</h3>
+                    <span class="industry-badge">{{ company[2] }}</span>
+                </div>
+                
+                <div class="company-info">
+                    <div class="info-row">
+                        <span class="info-label">💰 Package:</span>
+                        <span class="info-value">{{ company[3] }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">📊 Min CGPA:</span>
+                        <span class="info-value">{{ company[4] }}</span>
+                    </div>
+                </div>
+
+                <div class="company-actions">
+                    <a href="/company/{{ company[0] }}" class="btn btn-company">
+                        View Full Details & Prep Guide
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="no-companies">
+            <p>No companies found. Please check back later!</p>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+.companies-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 30px 20px;
+}
+
+.companies-header {
+    text-align: center;
+    margin-bottom: 40px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 40px;
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3);
+}
+
+.companies-header h2 {
+    font-size: 2.2em;
+    margin: 0 0 15px 0;
+}
+
+.companies-header p {
+    margin: 8px 0;
+    font-size: 1em;
+    opacity: 0.95;
+}
+
+.company-count-header {
+    font-weight: 600;
+    font-size: 1.1em;
+    margin-top: 15px !important;
+}
+
+.search-filter-section {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+}
+
+.search-box, .filter-select {
+    padding: 12px 15px;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    font-size: 1em;
+    transition: all 0.3s ease;
+}
+
+.search-box {
+    flex: 1;
+    min-width: 200px;
+}
+
+.search-box:focus, .filter-select:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.filter-select {
+    min-width: 150px;
+}
+
+.companies-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 25px;
+    margin-bottom: 30px;
+}
+
+.company-card {
+    background: white;
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    border-top: 4px solid #667eea;
+    display: flex;
+    flex-direction: column;
+}
+
+.company-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+    border-top-color: #764ba2;
+}
+
+.company-card.hidden {
+    display: none;
+}
+
+.company-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    margin-bottom: 20px;
+    gap: 15px;
+}
+
+.company-name {
+    font-size: 1.6em;
+    margin: 0;
+    color: #223;
+    flex-grow: 1;
+}
+
+.industry-badge {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.8em;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.company-info {
+    flex-grow: 1;
+    margin-bottom: 20px;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.info-row:last-child {
+    border-bottom: none;
+}
+
+.info-label {
+    font-weight: 600;
+    color: #667eea;
+    font-size: 0.95em;
+}
+
+.info-value {
+    color: #223;
+    font-weight: 500;
+    font-size: 1em;
+}
+
+.company-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.btn-company {
+    flex-grow: 1;
+    padding: 12px 20px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    text-align: center;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 0.95em;
+}
+
+.btn-company:hover {
+    transform: scale(1.02);
+    box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+}
+
+.no-companies {
+    text-align: center;
+    padding: 60px 20px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.no-companies p {
+    font-size: 1.2em;
+    color: #999;
+    margin: 0;
+}
+
+@media (max-width: 768px) {
+    .companies-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .companies-header h2 {
+        font-size: 1.6em;
+    }
+
+    .search-filter-section {
+        flex-direction: column;
+    }
+
+    .search-box, .filter-select {
+        width: 100%;
+    }
+
+    .company-header {
+        flex-direction: column;
+    }
+}
+</style>
+
+<script>
+document.getElementById('searchBox').addEventListener('keyup', filterCompanies);
+document.getElementById('industryFilter').addEventListener('change', filterCompanies);
+
+function filterCompanies() {
+    const searchTerm = document.getElementById('searchBox').value.toLowerCase();
+    const industryFilter = document.getElementById('industryFilter').value;
+    const cards = document.querySelectorAll('.company-card');
+
+    cards.forEach(card => {
+        const companyName = card.dataset.companyName;
+        const industry = card.dataset.industry;
+
+        const matchesSearch = companyName.includes(searchTerm);
+        const matchesIndustry = industryFilter === '' || industry === industryFilter;
+
+        if (matchesSearch && matchesIndustry) {
+            card.classList.remove('hidden');
+        } else {
+            card.classList.add('hidden');
+        }
+    });
+}
+</script>
+{% endblock %}

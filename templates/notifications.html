@@ -1,0 +1,421 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    .notifications-container {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 30px 20px;
+    }
+    
+    .notifications-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+    
+    .notifications-header h1 {
+        color: #667eea;
+        font-size: 2em;
+        margin: 0;
+    }
+    
+    .header-actions {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .btn-action {
+        padding: 8px 16px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        font-size: 0.9em;
+    }
+    
+    .btn-action.mark-all {
+        background: #667eea;
+        color: white;
+    }
+    
+    .btn-action.mark-all:hover {
+        background: #764ba2;
+    }
+    
+    .btn-action.clear-all {
+        background: #f5f5f5;
+        color: #666;
+        border: 1px solid #ddd;
+    }
+    
+    .btn-action.clear-all:hover {
+        background: #e0e0e0;
+    }
+    
+    .filter-tabs {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 30px;
+        border-bottom: 2px solid #e0e0e0;
+        padding-bottom: 15px;
+    }
+    
+    .filter-tab {
+        padding: 10px 20px;
+        border: none;
+        background: none;
+        cursor: pointer;
+        font-weight: 600;
+        color: #999;
+        border-bottom: 3px solid transparent;
+        transition: all 0.3s ease;
+    }
+    
+    .filter-tab.active {
+        color: #667eea;
+        border-bottom-color: #667eea;
+    }
+    
+    .filter-tab:hover {
+        color: #667eea;
+    }
+    
+    .notifications-list {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .notification-item {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        border-left: 4px solid #667eea;
+        display: flex;
+        gap: 15px;
+        align-items: flex-start;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .notification-item.unread {
+        background: #f5f7ff;
+        box-shadow: 0 2px 8px rgba(102, 126, 234, 0.1);
+    }
+    
+    .notification-item:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+    
+    .notification-item.info {
+        border-left-color: #2196f3;
+    }
+    
+    .notification-item.success {
+        border-left-color: #4caf50;
+    }
+    
+    .notification-item.warning {
+        border-left-color: #ff9800;
+    }
+    
+    .notification-item.alert {
+        border-left-color: #f44336;
+    }
+    
+    .notification-icon {
+        font-size: 1.5em;
+        flex-shrink: 0;
+    }
+    
+    .notification-content {
+        flex: 1;
+        min-width: 0;
+    }
+    
+    .notification-title {
+        font-weight: 600;
+        color: #333;
+        margin: 0 0 5px 0;
+    }
+    
+    .notification-message {
+        color: #666;
+        font-size: 0.95em;
+        margin: 0 0 8px 0;
+        line-height: 1.5;
+    }
+    
+    .notification-time {
+        font-size: 0.8em;
+        color: #999;
+    }
+    
+    .notification-actions {
+        display: flex;
+        gap: 8px;
+        flex-shrink: 0;
+    }
+    
+    .notification-btn {
+        padding: 6px 12px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 0.85em;
+        transition: all 0.3s ease;
+    }
+    
+    .mark-read-btn {
+        background: #e0e0e0;
+        color: #666;
+    }
+    
+    .mark-read-btn:hover {
+        background: #ccc;
+    }
+    
+    .delete-btn {
+        background: #ff6b6b;
+        color: white;
+    }
+    
+    .delete-btn:hover {
+        background: #ff5252;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #999;
+    }
+    
+    .empty-state-icon {
+        font-size: 3em;
+        margin-bottom: 15px;
+    }
+    
+    .empty-state-text {
+        font-size: 1.1em;
+        margin: 0;
+    }
+    
+    .notification-badge {
+        display: inline-block;
+        background: #667eea;
+        color: white;
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 0.75em;
+        font-weight: 600;
+        margin-left: 10px;
+    }
+    
+    @media (max-width: 768px) {
+        .notifications-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+        
+        .notification-item {
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .notification-actions {
+            width: 100%;
+            justify-content: flex-start;
+        }
+        
+        .filter-tabs {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+    }
+</style>
+
+<div class="notifications-container">
+    <div class="notifications-header">
+        <h1>🔔 Notifications<span class="notification-badge" id="unreadCount">3</span></h1>
+        <div class="header-actions">
+            <button class="btn-action mark-all" onclick="markAllAsRead()">Mark all as read</button>
+            <button class="btn-action clear-all" onclick="clearAll()">Clear all</button>
+        </div>
+    </div>
+    
+    <!-- Filter Tabs -->
+    <div class="filter-tabs">
+        <button class="filter-tab active" onclick="filterNotifications('all')">All</button>
+        <button class="filter-tab" onclick="filterNotifications('info')">ℹ️ Information</button>
+        <button class="filter-tab" onclick="filterNotifications('success')">✓ Success</button>
+        <button class="filter-tab" onclick="filterNotifications('warning')">⚠️ Warning</button>
+        <button class="filter-tab" onclick="filterNotifications('alert')">🔴 Alert</button>
+    </div>
+    
+    <!-- Notifications List -->
+    <div class="notifications-list" id="notificationsList">
+        <!-- Info Notification -->
+        <div class="notification-item info unread" data-type="info">
+            <div class="notification-icon">ℹ️</div>
+            <div class="notification-content">
+                <h3 class="notification-title">New Skill Assessment Available</h3>
+                <p class="notification-message">A new assessment for advanced Python programming has been added. Challenge yourself and test your skills!</p>
+                <span class="notification-time">2 hours ago</span>
+            </div>
+            <div class="notification-actions">
+                <button class="notification-btn mark-read-btn" onclick="markAsRead(this)">Mark read</button>
+                <button class="notification-btn delete-btn" onclick="deleteNotification(this)">Delete</button>
+            </div>
+        </div>
+        
+        <!-- Success Notification -->
+        <div class="notification-item success unread" data-type="success">
+            <div class="notification-icon">✓</div>
+            <div class="notification-content">
+                <h3 class="notification-title">Achievement Unlocked!</h3>
+                <p class="notification-message">Congratulations! You've completed the Data Structures skill assessment with an Expert level rating.</p>
+                <span class="notification-time">5 hours ago</span>
+            </div>
+            <div class="notification-actions">
+                <button class="notification-btn mark-read-btn" onclick="markAsRead(this)">Mark read</button>
+                <button class="notification-btn delete-btn" onclick="deleteNotification(this)">Delete</button>
+            </div>
+        </div>
+        
+        <!-- Warning Notification -->
+        <div class="notification-item warning unread" data-type="warning">
+            <div class="notification-icon">⚠️</div>
+            <div class="notification-content">
+                <h3 class="notification-title">Placement Drive Coming Soon</h3>
+                <p class="notification-message">TCS will be conducting a campus drive next week. Ensure your resume is updated and you're well-prepared with mock interviews.</p>
+                <span class="notification-time">1 day ago</span>
+            </div>
+            <div class="notification-actions">
+                <button class="notification-btn mark-read-btn" onclick="markAsRead(this)">Mark read</button>
+                <button class="notification-btn delete-btn" onclick="deleteNotification(this)">Delete</button>
+            </div>
+        </div>
+        
+        <!-- Alert Notification -->
+        <div class="notification-item alert" data-type="alert">
+            <div class="notification-icon">🔴</div>
+            <div class="notification-content">
+                <h3 class="notification-title">Resume ATS Score Below Threshold</h3>
+                <p class="notification-message">Your resume ATS score is 45/100. Please review and improve your technical keywords and formatting.</p>
+                <span class="notification-time">3 days ago</span>
+            </div>
+            <div class="notification-actions">
+                <button class="notification-btn mark-read-btn" onclick="markAsRead(this)">Mark read</button>
+                <button class="notification-btn delete-btn" onclick="deleteNotification(this)">Delete</button>
+            </div>
+        </div>
+        
+        <!-- Info Notification -->
+        <div class="notification-item info" data-type="info">
+            <div class="notification-icon">ℹ️</div>
+            <div class="notification-content">
+                <h3 class="notification-title">Weekend Study Plan Scheduled</h3>
+                <p class="notification-message">Your personalized study plan for the weekend has been created. Review System Design and Advanced Algorithms topics.</p>
+                <span class="notification-time">1 week ago</span>
+            </div>
+            <div class="notification-actions">
+                <button class="notification-btn mark-read-btn" onclick="markAsRead(this)">Mark read</button>
+                <button class="notification-btn delete-btn" onclick="deleteNotification(this)">Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentFilter = 'all';
+    
+    function markAsRead(btn) {
+        const item = btn.closest('.notification-item');
+        item.classList.remove('unread');
+        updateUnreadCount();
+    }
+    
+    function deleteNotification(btn) {
+        const item = btn.closest('.notification-item');
+        item.style.animation = 'fadeOut 0.3s ease-out';
+        setTimeout(() => {
+            item.remove();
+            updateUnreadCount();
+            
+            if (document.querySelectorAll('.notification-item').length === 0) {
+                showEmptyState();
+            }
+        }, 300);
+    }
+    
+    function markAllAsRead() {
+        document.querySelectorAll('.notification-item.unread').forEach(item => {
+            item.classList.remove('unread');
+        });
+        updateUnreadCount();
+    }
+    
+    function clearAll() {
+        if (confirm('Are you sure you want to delete all notifications?')) {
+            document.querySelectorAll('.notification-item').forEach(item => {
+                item.style.animation = 'fadeOut 0.3s ease-out';
+                setTimeout(() => item.remove(), 300);
+            });
+            updateUnreadCount();
+            setTimeout(showEmptyState, 300);
+        }
+    }
+    
+    function filterNotifications(type) {
+        currentFilter = type;
+        
+        // Update active tab
+        document.querySelectorAll('.filter-tab').forEach(tab => {
+            tab.classList.remove('active');
+        });
+        event.target.classList.add('active');
+        
+        // Filter notifications
+        document.querySelectorAll('.notification-item').forEach(item => {
+            if (type === 'all' || item.dataset.type === type) {
+                item.style.display = 'flex';
+            } else {
+                item.style.display = 'none';
+            }
+        });
+    }
+    
+    function updateUnreadCount() {
+        const count = document.querySelectorAll('.notification-item.unread').length;
+        document.getElementById('unreadCount').textContent = count;
+    }
+    
+    function showEmptyState() {
+        const list = document.getElementById('notificationsList');
+        if (list.querySelectorAll('.notification-item:not([style*="display: none"])').length === 0) {
+            list.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-state-icon">📭</div>
+                    <p class="empty-state-text">All caught up! No new notifications.</p>
+                </div>
+            `;
+        }
+    }
+    
+    // Add fade-out animation
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; transform: translateY(-10px); }
+        }
+    `;
+    document.head.appendChild(style);
+    
+    // Initialize
+    updateUnreadCount();
+</script>
+{% endblock %}

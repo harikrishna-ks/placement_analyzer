@@ -1,0 +1,389 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    .timetable-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .timetable-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 40px 30px;
+        border-radius: 15px;
+        text-align: center;
+        margin-bottom: 40px;
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+    }
+
+    .timetable-header h1 {
+        font-size: 2.5rem;
+        margin: 0 0 10px 0;
+        font-weight: 700;
+    }
+
+    .timetable-header p {
+        font-size: 1.1rem;
+        opacity: 0.95;
+        margin: 0;
+    }
+
+    .header-icon {
+        font-size: 3rem;
+        margin-bottom: 15px;
+    }
+
+    .timetable-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        margin-bottom: 30px;
+    }
+
+    .timetable-table thead {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .timetable-table th {
+        padding: 20px;
+        text-align: left;
+        font-weight: 700;
+        font-size: 1.05rem;
+        letter-spacing: 0.5px;
+    }
+
+    .timetable-table tbody tr {
+        border-bottom: 1px solid #e0e0e0;
+        transition: all 0.3s ease;
+    }
+
+    .timetable-table tbody tr:hover {
+        background: #f5f7fa;
+        box-shadow: inset 0 0 10px rgba(102, 126, 234, 0.1);
+    }
+
+    .timetable-table tbody tr:last-child {
+        border-bottom: none;
+    }
+
+    .timetable-table td {
+        padding: 18px 20px;
+        color: #333;
+        font-size: 0.95rem;
+    }
+
+    .test-name {
+        font-weight: 700;
+        color: #667eea;
+        font-size: 1.05rem;
+    }
+
+    .date-badge {
+        display: inline-block;
+        background: #e3f2fd;
+        color: #1976d2;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .time-badge {
+        display: inline-block;
+        background: #f3e5f5;
+        color: #7b1fa2;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .duration-badge {
+        display: inline-block;
+        background: #e8f5e9;
+        color: #2e7d32;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .questions-badge {
+        display: inline-block;
+        background: #fff3e0;
+        color: #e65100;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .card-view {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 25px;
+        margin-top: 40px;
+    }
+
+    .test-card {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+        border-top: 4px solid #667eea;
+    }
+
+    .test-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+    }
+
+    .test-card-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 20px;
+    }
+
+    .test-card-header h3 {
+        margin: 0 0 10px 0;
+        font-size: 1.2rem;
+        font-weight: 700;
+    }
+
+    .test-card-body {
+        padding: 20px;
+    }
+
+    .test-card-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #e0e0e0;
+    }
+
+    .test-card-row:last-child {
+        margin-bottom: 0;
+        padding-bottom: 0;
+        border-bottom: none;
+    }
+
+    .test-card-label {
+        color: #999;
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .test-card-value {
+        color: #333;
+        font-size: 1.05rem;
+        font-weight: 700;
+    }
+
+    .description-box {
+        background: #f5f7fa;
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 15px;
+        border-left: 3px solid #667eea;
+    }
+
+    .description-box p {
+        margin: 0;
+        color: #555;
+        font-size: 0.95rem;
+        line-height: 1.6;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #999;
+    }
+
+    .empty-state-icon {
+        font-size: 4rem;
+        margin-bottom: 20px;
+        opacity: 0.5;
+    }
+
+    .empty-state h3 {
+        color: #666;
+        margin-bottom: 10px;
+    }
+
+    .view-toggle {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 30px;
+        justify-content: flex-end;
+    }
+
+    .view-btn {
+        padding: 10px 20px;
+        border: 2px solid #667eea;
+        background: white;
+        color: #667eea;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .view-btn.active {
+        background: #667eea;
+        color: white;
+    }
+
+    @media (max-width: 768px) {
+        .timetable-header h1 {
+            font-size: 1.8rem;
+        }
+
+        .timetable-table {
+            font-size: 0.9rem;
+        }
+
+        .timetable-table th,
+        .timetable-table td {
+            padding: 12px;
+        }
+
+        .card-view {
+            grid-template-columns: 1fr;
+        }
+
+        .view-toggle {
+            display: none;
+        }
+    }
+</style>
+
+<div class="timetable-container">
+    <div class="timetable-header">
+        <div class="header-icon">⏰</div>
+        <h1>Test Timetable</h1>
+        <p>Schedule of all placement-related assessments and tests</p>
+    </div>
+
+    {% if timetable %}
+        <!-- Table View -->
+        <div id="table-view">
+            <table class="timetable-table">
+                <thead>
+                    <tr>
+                        <th>Test Name</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Duration</th>
+                        <th>Questions</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for test in timetable %}
+                        <tr>
+                            <td>
+                                <span class="test-name">{{ test[1] }}</span>
+                            </td>
+                            <td>
+                                <span class="date-badge">{{ test[2] }}</span>
+                            </td>
+                            <td>
+                                <span class="time-badge">{{ test[3] }} - {{ test[4] }}</span>
+                            </td>
+                            <td>
+                                <span class="duration-badge">{{ test[5] }} mins</span>
+                            </td>
+                            <td>
+                                {% if test[6] > 0 %}
+                                    <span class="questions-badge">{{ test[6] }} Q's</span>
+                                {% else %}
+                                    <span class="questions-badge">N/A</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ test[7] }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Card View -->
+        <div id="card-view" class="card-view" style="display: none;">
+            {% for test in timetable %}
+                <div class="test-card">
+                    <div class="test-card-header">
+                        <h3>{{ test[1] }}</h3>
+                    </div>
+                    <div class="test-card-body">
+                        <div class="test-card-row">
+                            <span class="test-card-label">📅 Date</span>
+                            <span class="test-card-value">{{ test[2] }}</span>
+                        </div>
+                        <div class="test-card-row">
+                            <span class="test-card-label">🕐 Time</span>
+                            <span class="test-card-value">{{ test[3] }} - {{ test[4] }}</span>
+                        </div>
+                        <div class="test-card-row">
+                            <span class="test-card-label">⏱️ Duration</span>
+                            <span class="test-card-value">{{ test[5] }} minutes</span>
+                        </div>
+                        <div class="test-card-row">
+                            <span class="test-card-label">❓ Questions</span>
+                            <span class="test-card-value">
+                                {% if test[6] > 0 %}
+                                    {{ test[6] }} Questions
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </span>
+                        </div>
+                        <div class="description-box">
+                            <p>{{ test[7] }}</p>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <script>
+            // View toggle functionality
+            function toggleView(view) {
+                const tableView = document.getElementById('table-view');
+                const cardView = document.getElementById('card-view');
+                const tableBtn = document.querySelector('[data-view="table"]');
+                const cardBtn = document.querySelector('[data-view="card"]');
+                
+                if (view === 'table') {
+                    tableView.style.display = 'block';
+                    cardView.style.display = 'none';
+                    tableBtn.classList.add('active');
+                    cardBtn.classList.remove('active');
+                } else {
+                    tableView.style.display = 'none';
+                    cardView.style.display = 'grid';
+                    cardBtn.classList.add('active');
+                    tableBtn.classList.remove('active');
+                }
+            }
+        </script>
+
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">📭</div>
+            <h3>No Tests Scheduled</h3>
+            <p>Test schedules will be updated soon. Check back later!</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

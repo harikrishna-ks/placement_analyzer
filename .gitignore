@@ -1,0 +1,19 @@
+# Environment variables and secrets
+.env
+application.properties
+
+# Python
+__pycache__/
+venv/
+.venv/
+*.pyc
+database.db
+
+# Java / Maven
+java-backend/target/
+apache-maven-3.9.6/
+maven.zip
+
+# IDEs
+.vscode/
+.idea/

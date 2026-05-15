@@ -1,0 +1,599 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="company-detail-container">
+    <!-- Back Button -->
+    <a href="/companies" class="back-link">← Back to Companies</a>
+
+    <!-- Company Hero Section -->
+    <div class="company-hero">
+        <h1>{{ company[1] }}</h1>
+        <div class="hero-badges">
+            <span class="badge industry">{{ company[2] }}</span>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="detail-grid">
+        <!-- Left Column -->
+        <div class="detail-left">
+            <!-- Description -->
+            <section class="detail-section">
+                <h2>📌 About {{ company[1] }}</h2>
+                <p class="description-text">{{ company[3] }}</p>
+            </section>
+
+            <!-- Eligibility -->
+            <section class="detail-section">
+                <h2>✅ Eligibility Criteria</h2>
+                <div class="eligibility-card">
+                    <div class="eligibility-item">
+                        <span class="item-label">Minimum CGPA:</span>
+                        <span class="item-value">{{ company[4] }}</span>
+                    </div>
+                    <div class="eligibility-item">
+                        <span class="item-label">Eligible Branches:</span>
+                        <span class="item-value">{{ company[6] }}</span>
+                    </div>
+                    <div class="eligibility-item">
+                        <span class="item-label">CTC Offered:</span>
+                        <span class="item-value highlight">{{ company[5] }}</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Interview Pattern -->
+            <section class="detail-section">
+                <h2>🎯 Interview Pattern</h2>
+                <div class="interview-pattern">
+                    <p class="pattern-text">{{ company[8] }}</p>
+                </div>
+            </section>
+
+            <!-- Round Details -->
+            <section class="detail-section">
+                <h2>📋 Round Details</h2>
+                <div class="round-details">
+                    <p>{{ company[9] }}</p>
+                </div>
+            </section>
+        </div>
+
+        <!-- Right Column -->
+        <div class="detail-right">
+            <!-- Quick Info Card -->
+            <div class="quick-info-card">
+                <h3>📞 Contact Information</h3>
+                <div class="contact-info">
+                    <p>
+                        <strong>Email:</strong><br>
+                        <a href="mailto:{{ company[10] }}">{{ company[10] }}</a>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Preparation Tips -->
+            <section class="detail-section">
+                <h2>🚀 Preparation Tips</h2>
+                <div class="tips-box">
+                    {{ company[7] }}
+                </div>
+            </section>
+
+            <!-- Call to Action -->
+            <div class="cta-box">
+                <h3>Ready to Prepare?</h3>
+                <p>Start with our aptitude test to evaluate your current level</p>
+                <a href="/test" class="btn btn-primary-full">Take Aptitude Test</a>
+                <a href="/marks" class="btn btn-secondary-full">Check Your Performance</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interview Questions Section -->
+    {% if interview_questions %}
+    <section class="interview-questions-section">
+        <h2>💡 Previous Interview Questions (from candidates)</h2>
+        <p class="section-subtitle">These are actual questions asked in interviews at {{ company[1] }}</p>
+        
+        <div class="questions-container">
+            {% for question in interview_questions %}
+            <div class="question-card">
+                <div class="question-header">
+                    <span class="year-badge">{{ question[0] }}</span>
+                    <span class="difficulty-badge difficulty-{{ question[2]|lower }}">{{ question[2] }}</span>
+                </div>
+                <p class="question-text">{{ question[1] }}</p>
+                {% if question[3] %}
+                <a href="{{ question[3] }}" target="_blank" class="question-link">
+                    📎 View Discussion/Solution
+                </a>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% else %}
+    <section class="interview-questions-section">
+        <div class="no-questions">
+            <p>🔄 Interview questions database coming soon!</p>
+            <p>We're continuously updating with actual interview questions from graduates.</p>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Preparation Roadmap -->
+    <section class="roadmap-section">
+        <h2>🗺️ Your Preparation Roadmap for {{ company[1] }}</h2>
+        <div class="roadmap">
+            <div class="roadmap-item">
+                <div class="roadmap-number">1</div>
+                <h3>Research Company</h3>
+                <p>Understand company culture, products, and tech stack</p>
+            </div>
+            <div class="roadmap-arrow">→</div>
+            <div class="roadmap-item">
+                <div class="roadmap-number">2</div>
+                <h3>Build Skills</h3>
+                <p>Focus on DSA, coding, and system design</p>
+            </div>
+            <div class="roadmap-arrow">→</div>
+            <div class="roadmap-item">
+                <div class="roadmap-number">3</div>
+                <h3>Practice Tests</h3>
+                <p>Take practice tests and evaluate performance</p>
+            </div>
+            <div class="roadmap-arrow">→</div>
+            <div class="roadmap-item">
+                <div class="roadmap-number">4</div>
+                <h3>Mock Interviews</h3>
+                <p>Conduct mock interviews with peers</p>
+            </div>
+            <div class="roadmap-arrow">→</div>
+            <div class="roadmap-item">
+                <div class="roadmap-number">5</div>
+                <h3>Apply & Succeed</h3>
+                <p>Apply confidently and ace the interview!</p>
+            </div>
+        </div>
+    </section>
+</div>
+
+<style>
+.company-detail-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 30px 20px;
+}
+
+.back-link {
+    display: inline-block;
+    color: #667eea;
+    text-decoration: none;
+    font-weight: 600;
+    margin-bottom: 25px;
+    transition: all 0.3s ease;
+}
+
+.back-link:hover {
+    color: #764ba2;
+    transform: translateX(-5px);
+}
+
+.company-hero {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 50px 40px;
+    border-radius: 12px;
+    margin-bottom: 40px;
+    box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3);
+}
+
+.company-hero h1 {
+    font-size: 3em;
+    margin: 0 0 20px 0;
+}
+
+.hero-badges {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.badge {
+    display: inline-block;
+    padding: 8px 16px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 20px;
+    font-size: 0.95em;
+    font-weight: 600;
+    backdrop-filter: blur(10px);
+}
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 30px;
+    margin-bottom: 40px;
+}
+
+.detail-section {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.detail-section h2 {
+    color: #223;
+    margin: 0 0 20px 0;
+    font-size: 1.4em;
+    border-bottom: 3px solid #667eea;
+    padding-bottom: 12px;
+}
+
+.description-text {
+    color: #555;
+    line-height: 1.8;
+    font-size: 1.05em;
+    margin: 0;
+}
+
+.eligibility-card {
+    background: #f8fafc;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.eligibility-item {
+    padding: 15px 20px;
+    border-bottom: 1px solid #e0e7ff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.eligibility-item:last-child {
+    border-bottom: none;
+}
+
+.item-label {
+    font-weight: 600;
+    color: #667eea;
+}
+
+.item-value {
+    color: #223;
+    font-weight: 500;
+    text-align: right;
+}
+
+.item-value.highlight {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 6px 12px;
+    border-radius: 6px;
+}
+
+.interview-pattern {
+    background: #f0f4ff;
+    padding: 20px;
+    border-left: 4px solid #667eea;
+    border-radius: 6px;
+    line-height: 1.8;
+    color: #223;
+}
+
+.pattern-text {
+    margin: 0;
+}
+
+.round-details {
+    background: #f0f4ff;
+    padding: 20px;
+    border-radius: 6px;
+    color: #223;
+    line-height: 1.8;
+}
+
+.round-details p {
+    margin: 0;
+}
+
+.detail-right {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+.quick-info-card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    border-left: 4px solid #667eea;
+}
+
+.quick-info-card h3 {
+    margin: 0 0 15px 0;
+    color: #223;
+}
+
+.contact-info p {
+    margin: 10px 0;
+    color: #555;
+}
+
+.contact-info a {
+    color: #667eea;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.contact-info a:hover {
+    text-decoration: underline;
+}
+
+.tips-box {
+    background: #f0fff4;
+    padding: 20px;
+    border-left: 4px solid #48bb78;
+    border-radius: 6px;
+    color: #223;
+    line-height: 1.8;
+}
+
+.cta-box {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+}
+
+.cta-box h3 {
+    margin: 0 0 10px 0;
+    font-size: 1.3em;
+}
+
+.cta-box p {
+    margin: 0 0 20px 0;
+    opacity: 0.95;
+}
+
+.btn-primary-full, .btn-secondary-full {
+    display: block;
+    padding: 12px 20px;
+    margin-bottom: 10px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    border: none;
+    font-size: 0.95em;
+}
+
+.btn-primary-full {
+    background: white;
+    color: #667eea;
+}
+
+.btn-primary-full:hover {
+    transform: scale(1.02);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+.btn-secondary-full {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    border: 2px solid white;
+}
+
+.btn-secondary-full:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.interview-questions-section {
+    background: white;
+    padding: 40px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    margin-bottom: 40px;
+}
+
+.interview-questions-section h2 {
+    margin: 0 0 10px 0;
+    color: #223;
+    font-size: 1.6em;
+}
+
+.section-subtitle {
+    color: #666;
+    margin: 0 0 25px 0;
+    font-size: 0.95em;
+}
+
+.questions-container {
+    display: grid;
+    gap: 15px;
+}
+
+.question-card {
+    background: #f8fafc;
+    padding: 20px;
+    border-radius: 8px;
+    border-left: 4px solid #667eea;
+    transition: all 0.3s ease;
+}
+
+.question-card:hover {
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.1);
+    transform: translateX(3px);
+}
+
+.question-header {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+
+.year-badge, .difficulty-badge {
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 0.8em;
+    font-weight: 600;
+}
+
+.year-badge {
+    background: #667eea;
+    color: white;
+}
+
+.difficulty-badge {
+    background: #e2e8f0;
+    color: #223;
+}
+
+.difficulty-easy {
+    background: #c6f6d5;
+    color: #22543d;
+}
+
+.difficulty-medium {
+    background: #fed7d7;
+    color: #6b1d1d;
+}
+
+.difficulty-hard {
+    background: #feebc8;
+    color: #7c2d12;
+}
+
+.question-text {
+    color: #223;
+    margin: 0 0 12px 0;
+    line-height: 1.6;
+    font-size: 1em;
+}
+
+.question-link {
+    color: #667eea;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9em;
+    display: inline-block;
+    transition: all 0.3s ease;
+}
+
+.question-link:hover {
+    text-decoration: underline;
+    color: #764ba2;
+}
+
+.no-questions {
+    text-align: center;
+    padding: 40px 20px;
+    background: #f0f4ff;
+    border-radius: 8px;
+}
+
+.no-questions p {
+    color: #667eea;
+    font-weight: 600;
+    margin: 10px 0;
+}
+
+.roadmap-section {
+    background: white;
+    padding: 40px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.roadmap-section h2 {
+    text-align: center;
+    color: #223;
+    margin: 0 0 40px 0;
+    font-size: 1.6em;
+}
+
+.roadmap {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.roadmap-item {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 25px;
+    border-radius: 10px;
+    text-align: center;
+    flex: 1;
+    min-width: 150px;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+}
+
+.roadmap-number {
+    background: rgba(255, 255, 255, 0.2);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1.2em;
+    margin: 0 auto 10px;
+}
+
+.roadmap-item h3 {
+    margin: 0 0 10px 0;
+    font-size: 1.15em;
+}
+
+.roadmap-item p {
+    margin: 0;
+    font-size: 0.9em;
+    opacity: 0.9;
+}
+
+.roadmap-arrow {
+    font-size: 1.5em;
+    color: #667eea;
+    font-weight: bold;
+}
+
+@media (max-width: 768px) {
+    .detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .company-hero {
+        padding: 30px 20px;
+    }
+
+    .company-hero h1 {
+        font-size: 2em;
+    }
+
+    .roadmap {
+        flex-direction: column;
+    }
+
+    .roadmap-arrow {
+        transform: rotate(90deg);
+    }
+
+    .interview-questions-section {
+        padding: 20px;
+    }
+}
+</style>
+{% endblock %}

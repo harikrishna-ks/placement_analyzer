@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Placement Readiness Analyzer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+<body>
+  <header class="site-header">
+    <div class="header-content">
+      <div class="logo-section">
+        <span class="logo-icon">🎓</span>
+        <div class="logo-text">
+          <h1>Placement Readiness Analyzer</h1>
+          <p>Your College Placement Companion</p>
+        </div>
+      </div>
+      <nav class="main-nav">
+        {% if session.get('admin_id') %}
+          <!-- Admin navigation -->
+          <a href="/admin" class="nav-link admin-btn"><span class="nav-icon">⚙️</span> Admin Dashboard</a>
+          <a href="/admin" class="nav-link"><span class="nav-icon">👥</span> Manage Students</a>
+          <a href="/admin" class="nav-link"><span class="nav-icon">🏢</span> Manage Companies</a>
+          <a href="/admin" class="nav-link"><span class="nav-icon">🗓️</span> Manage Schedule</a>
+          <a href="/admin" class="nav-link"><span class="nav-icon">⏰</span> Manage Timetable</a>
+          <a href="/admin-logout" class="nav-link logout-btn">Logout</a>
+        {% elif session.get('user_id') %}
+          <!-- Student navigation -->
+          <a href="/" class="nav-link"><span class="nav-icon">🏠</span> Home</a>
+          <a href="/skills" class="nav-link"><span class="nav-icon">📊</span> Skills</a>
+          <a href="/dashboard" class="nav-link"><span class="nav-icon">📈</span> Dashboard</a>
+          <a href="/resume-builder" class="nav-link"><span class="nav-icon">📄</span> Resume</a>
+          <a href="/analytics" class="nav-link"><span class="nav-icon">📉</span> Analytics</a>
+          <a href="/marks" class="nav-link"><span class="nav-icon">📝</span> Marks</a>
+          <a href="/schedule" class="nav-link"><span class="nav-icon">📅</span> Schedule</a>
+          <a href="/timetable" class="nav-link"><span class="nav-icon">⏰</span> Timetable</a>
+          <a href="/logout" class="nav-link logout-btn">Logout</a>
+        {% else %}
+          <!-- Public navigation -->
+          <a href="/" class="nav-link"><span class="nav-icon">🏠</span> Home</a>
+          <a href="/skills" class="nav-link"><span class="nav-icon">📊</span> Skills</a>
+          <a href="/analytics" class="nav-link"><span class="nav-icon">📉</span> Analytics</a>
+          <a href="/schedule" class="nav-link"><span class="nav-icon">📅</span> Schedule</a>
+          <a href="/timetable" class="nav-link"><span class="nav-icon">⏰</span> Timetable</a>
+          <a href="/admin-login" class="nav-link admin-link"><span class="nav-icon">🔐</span> Admin</a>
+          <a href="/login" class="nav-link login-btn">Login</a>
+          <a href="/register" class="nav-link register-btn">Register</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">© 2026 Placement Readiness Analyzer</div>
+  </footer>
+</body>
+</html>

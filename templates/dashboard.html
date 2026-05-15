@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="welcome-message">
+    <h3>Welcome, {{ name }}!</h3>
+    <p>You're on your way to placement success. Try a test to see where you stand.</p>
+</div>
+
+<div style="margin-top:18px;">
+    <div class="icon-section">
+        <div class="icon-card">
+            <div class="icon-emoji">📋</div>
+            <h4>Start Assessment</h4>
+            <p>Take our placement readiness test</p>
+            <a href="/test" class="btn" style="margin-top: 12px;">Begin Test</a>
+        </div>
+
+        <div class="icon-card">
+            <div class="icon-emoji">📊</div>
+            <h4>View Results</h4>
+            <p>Check your latest assessment score and status</p>
+            <a href="/result" class="btn" style="margin-top: 12px;">View Results</a>
+        </div>
+    </div>
+
+    <div style="background:#f8fafc; padding:18px; border-radius:8px; margin-top:20px;">
+        <h3>Tips for Success</h3>
+        <ul style="margin:0; padding-left:18px;">
+            <li>Take time and read each question carefully</li>
+            <li>Try your best on all questions</li>
+            <li>Review results and practice weak areas</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

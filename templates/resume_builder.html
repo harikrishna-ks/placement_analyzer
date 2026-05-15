@@ -1,0 +1,492 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    .resume-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    
+    .resume-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+    
+    .resume-header h1 {
+        color: #667eea;
+        font-size: 2em;
+        margin-bottom: 10px;
+    }
+    
+    .resume-layout {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        align-items: start;
+    }
+    
+    .editor-section {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        border: 2px solid #e0e0e0;
+    }
+    
+    .editor-title {
+        color: #333;
+        font-size: 1.3em;
+        font-weight: 600;
+        margin-bottom: 20px;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-label {
+        display: block;
+        color: #333;
+        font-weight: 600;
+        margin-bottom: 8px;
+        font-size: 0.95em;
+    }
+    
+    .form-input,
+    .form-textarea {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        font-size: 1em;
+        font-family: inherit;
+        transition: border-color 0.3s ease;
+    }
+    
+    .form-input:focus,
+    .form-textarea:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 5px rgba(102, 126, 234, 0.1);
+    }
+    
+    .form-textarea {
+        min-height: 100px;
+        resize: vertical;
+    }
+    
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+    }
+    
+    .add-section-btn {
+        background: #f5f7ff;
+        color: #667eea;
+        padding: 10px;
+        border: 2px dashed #667eea;
+        border-radius: 5px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        width: 100%;
+    }
+    
+    .add-section-btn:hover {
+        background: #667eea;
+        color: white;
+    }
+    
+    .section-item {
+        background: #f5f5f5;
+        padding: 15px;
+        border-radius: 5px;
+        margin-bottom: 15px;
+        border-left: 4px solid #667eea;
+    }
+    
+    .section-item-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+    
+    .section-item-title {
+        font-weight: 600;
+        color: #333;
+    }
+    
+    .remove-btn {
+        background: #ff6b6b;
+        color: white;
+        border: none;
+        padding: 5px 10px;
+        border-radius: 3px;
+        cursor: pointer;
+        font-size: 0.8em;
+    }
+    
+    .remove-btn:hover {
+        background: #ff5252;
+    }
+    
+    .preview-section {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        border: 2px solid #e0e0e0;
+        position: sticky;
+        top: 20px;
+    }
+    
+    .preview-title {
+        color: #333;
+        font-size: 1.3em;
+        font-weight: 600;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+    
+    .ats-score-box {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 20px;
+        border-radius: 10px;
+        text-align: center;
+        margin-bottom: 20px;
+    }
+    
+    .ats-score-value {
+        font-size: 2.5em;
+        font-weight: 700;
+        line-height: 1;
+    }
+    
+    .ats-score-label {
+        font-size: 0.9em;
+        opacity: 0.9;
+        margin-top: 10px;
+    }
+    
+    .ats-breakdown {
+        background: #f5f7ff;
+        padding: 15px;
+        border-radius: 8px;
+        font-size: 0.9em;
+    }
+    
+    .breakdown-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px solid #e0e0e0;
+    }
+    
+    .breakdown-item:last-child {
+        border-bottom: none;
+    }
+    
+    .breakdown-label {
+        color: #666;
+    }
+    
+    .breakdown-value {
+        color: #667eea;
+        font-weight: 600;
+    }
+    
+    .resume-preview {
+        background: #fafafa;
+        padding: 20px;
+        border-radius: 8px;
+        font-size: 0.9em;
+        line-height: 1.6;
+        color: #333;
+        max-height: 400px;
+        overflow-y: auto;
+    }
+    
+    .resume-preview h3 {
+        color: #667eea;
+        margin: 15px 0 5px 0;
+        font-size: 1em;
+    }
+    
+    .resume-preview p {
+        margin: 5px 0;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+    }
+    
+    .btn {
+        padding: 12px 30px;
+        border: none;
+        border-radius: 5px;
+        font-size: 1em;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-submit {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        flex: 1;
+    }
+    
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+    }
+    
+    .btn-back {
+        background: white;
+        color: #667eea;
+        border: 2px solid #667eea;
+        flex: 1;
+    }
+    
+    .btn-back:hover {
+        background: #f5f7ff;
+    }
+    
+    @media (max-width: 1024px) {
+        .resume-layout {
+            grid-template-columns: 1fr;
+        }
+        
+        .preview-section {
+            position: static;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+    }
+</style>
+
+<div class="resume-container">
+    <div class="resume-header">
+        <h1>📄 Resume Builder</h1>
+        <p>Create a professional resume and get instant ATS score</p>
+    </div>
+    
+    <div class="resume-layout">
+        <!-- Editor Section -->
+        <div class="editor-section">
+            <h2 class="editor-title">Create Your Resume</h2>
+            
+            <form id="resumeForm" method="POST" action="/resume/save">
+                <!-- Personal Details -->
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" name="fullname" class="form-input" placeholder="Your full name" value="{{ resume.fullname or '' }}" required>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="email" class="form-input" placeholder="your@email.com" value="{{ resume.email or '' }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Phone</label>
+                        <input type="tel" name="phone" class="form-input" placeholder="+91-XXXX-XXXX" value="{{ resume.phone or '' }}" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Professional Summary</label>
+                    <textarea name="summary" class="form-textarea" placeholder="Brief overview of your professional background and goals...">{{ resume.summary or '' }}</textarea>
+                </div>
+                
+                <!-- Experience Section -->
+                <div class="form-group">
+                    <label class="form-label">Experience</label>
+                    <textarea name="experience" class="form-textarea" placeholder="Job Title | Company Name | Duration
+Description of your responsibilities and achievements...">{{ resume.experience or '' }}</textarea>
+                </div>
+                
+                <!-- Education Section -->
+                <div class="form-group">
+                    <label class="form-label">Education</label>
+                    <textarea name="education" class="form-textarea" placeholder="Degree | University | Year
+Details about your academic achievements...">{{ resume.education or '' }}</textarea>
+                </div>
+                
+                <!-- Skills Section -->
+                <div class="form-group">
+                    <label class="form-label">Technical Skills</label>
+                    <textarea name="skills" class="form-textarea" placeholder="List skills separated by commas. Mention relevant keywords:
+Python, Java, SQL, Data Structures, Cloud Computing, AWS, Deep Learning...">{{ resume.skills or '' }}</textarea>
+                </div>
+                
+                <!-- Certifications Section -->
+                <div class="form-group">
+                    <label class="form-label">Certifications & Achievements</label>
+                    <textarea name="certifications" class="form-textarea" placeholder="Certification Name | Issuing Organization | Date
+Awards and achievements...">{{ resume.certifications or '' }}</textarea>
+                </div>
+                
+                <!-- Projects Section -->
+                <div class="form-group">
+                    <label class="form-label">Projects</label>
+                    <textarea name="projects" class="form-textarea" placeholder="Project Name | Technologies Used
+Description of the project and your contributions...">{{ resume.projects or '' }}</textarea>
+                </div>
+                
+                <div class="action-buttons">
+                    <a href="/dashboard" class="btn btn-back">← Back</a>
+                    <button type="submit" class="btn btn-submit">📊 Save & Get ATS Score</button>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Preview Section -->
+        <div class="preview-section">
+            <h2 class="preview-title">ATS Score</h2>
+            
+            <div class="ats-score-box">
+                <div class="ats-score-value" id="atsScore">0</div>
+                <div class="ats-score-label">out of 100</div>
+            </div>
+            
+            <div class="ats-breakdown">
+                <div class="breakdown-item">
+                    <span class="breakdown-label">Technical Skills</span>
+                    <span class="breakdown-value" id="skillScore">0/40</span>
+                </div>
+                <div class="breakdown-item">
+                    <span class="breakdown-label">Contact Info</span>
+                    <span class="breakdown-value" id="contactScore">0/10</span>
+                </div>
+                <div class="breakdown-item">
+                    <span class="breakdown-label">Certifications</span>
+                    <span class="breakdown-value" id="certScore">0/20</span>
+                </div>
+                <div class="breakdown-item">
+                    <span class="breakdown-label">Experience</span>
+                    <span class="breakdown-value" id="expScore">0/30</span>
+                </div>
+            </div>
+            
+            <h3 style="color: #667eea; margin-top: 20px; margin-bottom: 10px;">Resume Preview</h3>
+            <div class="resume-preview" id="resumePreview">
+                <p style="color: #999; text-align: center;">Your resume will appear here...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const form = document.getElementById('resumeForm');
+    
+    // Keywords that increase ATS score
+    const TECHNICAL_KEYWORDS = [
+        'python', 'java', 'c++', 'javascript', 'react', 'node', 'sql', 'mongodb',
+        'aws', 'azure', 'gcp', 'docker', 'kubernetes', 'git', 'linux',
+        'machine learning', 'deep learning', 'ai', 'data analysis', 'tableau',
+        'rest api', 'microservices', 'spring boot', 'django', 'flask'
+    ];
+    
+    const SOFT_SKILLS = ['leadership', 'communication', 'teamwork', 'problem solving', 'analytical'];
+    
+    const KEYWORDS_SCORE = {
+        'programming_language': 2,
+        'database': 2,
+        'framework': 2,
+        'tool': 1,
+        'certification': 3,
+        'gpa': 1
+    };
+    
+    function calculateATS() {
+        const fullname = form.fullname.value;
+        const email = form.email.value;
+        const phone = form.phone.value;
+        const skills = form.skills.value.toLowerCase();
+        const experience = form.experience.value.toLowerCase();
+        const education = form.education.value.toLowerCase();
+        const certifications = form.certifications.value.toLowerCase();
+        const projects = form.projects.value.toLowerCase();
+        
+        let score = 0;
+        
+        // Contact info (10 points)
+        let contactScore = 0;
+        if (email && email.includes('@')) contactScore += 5;
+        if (phone && phone.length >= 10) contactScore += 5;
+        score += contactScore;
+        
+        // Technical skills (40 points max)
+        let skillScore = 0;
+        const allText = skills + experience + projects;
+        TECHNICAL_KEYWORDS.forEach(keyword => {
+            if (allText.includes(keyword)) {
+                skillScore += 2;
+            }
+        });
+        skillScore = Math.min(skillScore, 40);
+        score += skillScore;
+        
+        // Certifications (20 points max)
+        let certScore = 0;
+        if (certifications.includes('certified') || certifications.includes('certificate')) certScore += 10;
+        if (certifications.includes('aws') || certifications.includes('azure')) certScore += 10;
+        certScore = Math.min(certScore, 20);
+        score += certScore;
+        
+        // Experience & Education (30 points max)
+        let expScore = 0;
+        if (experience.length > 100) expScore += 15;
+        if (education.length > 50) expScore += 15;
+        expScore = Math.min(expScore, 30);
+        score += expScore;
+        
+        // Update UI
+        document.getElementById('atsScore').textContent = Math.min(score, 100);
+        document.getElementById('contactScore').textContent = contactScore + '/10';
+        document.getElementById('skillScore').textContent = Math.min(skillScore, 40) + '/40';
+        document.getElementById('certScore').textContent = certScore + '/20';
+        document.getElementById('expScore').textContent = expScore + '/30';
+        
+        // Update preview
+        updatePreview();
+    }
+    
+    function updatePreview() {
+        const name = form.fullname.value || 'Your Name';
+        const email = form.email.value || 'email@example.com';
+        const phone = form.phone.value || '+91-XXXX-XXXX';
+        const summary = form.summary.value || 'Professional summary...';
+        const skills = form.skills.value || 'Skills listed here';
+        
+        const preview = `
+            <h3>${name}</h3>
+            <p>${email} | ${phone}</p>
+            <h3>Summary</h3>
+            <p>${summary.substring(0, 100)}...</p>
+            <h3>Skills</h3>
+            <p>${skills.split(',').slice(0, 5).join(', ')}...</p>
+        `;
+        
+        document.getElementById('resumePreview').innerHTML = preview;
+    }
+    
+    // Real-time ATS calculation
+    form.addEventListener('input', calculateATS);
+    
+    // Initial calculation
+    calculateATS();
+</script>
+{% endblock %}
